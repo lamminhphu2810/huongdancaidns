@@ -1,4 +1,3 @@
-Đã đổi toàn bộ kivoshop.xyz sang binstore.xyz trong app.js (cả SITE_CONFIG, thông báo sao chép link, lẫn nội dung tour). Bạn copy đè lên file app.js trong repo là xong:
 /**
  * Cấu hình nhanh đường dẫn trang web
  * Bạn có thể đổi sang tên miền riêng của mình tại đây
