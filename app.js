@@ -1,6 +1,6 @@
 /**
-- Cấu hình nhanh đường dẫn trang web
-- Bạn có thể đổi sang tên miền riêng của mình tại đây
+ * Cấu hình nhanh đường dẫn trang web
+ * Bạn có thể đổi sang tên miền riêng của mình tại đây
  */
 const SITE_CONFIG = {
   homeUrl: "https://binstore.xyz/",
@@ -583,7 +583,6 @@ function launchConfetti() {
   requestAnimationFrame(tick);
 }
 
-
 /* =========================================
 10. Tết Nguyên Đán Falling Hoa Mai & Hoa Đào
 ========================================= */
@@ -597,10 +596,10 @@ function initTetBlossoms() {
   let petals = [];
 
   const palette = [
-    { fill: "#FFB703", stroke: "#E08E00" }, // Hoa mai vàng đậm
-    { fill: "#FFD166", stroke: "#EAB308" }, // Hoa mai vàng nhạt
-    { fill: "#FB7185", stroke: "#E11D48" }, // Hoa đào hồng thắm
-    { fill: "#FDA4AF", stroke: "#F43F5E" }, // Hoa đào hồng phớt
+    { fill: "#FFB703", stroke: "#E08E00" },
+    { fill: "#FFD166", stroke: "#EAB308" },
+    { fill: "#FB7185", stroke: "#E11D48" },
+    { fill: "#FDA4AF", stroke: "#F43F5E" },
   ];
 
   function resize() {
@@ -711,7 +710,6 @@ function initTetBlossoms() {
   });
 }
 
-
 /* =========================================
 11. Interactive Spotlight Website Tour
 ========================================= */
@@ -809,7 +807,6 @@ function initTour() {
     spotlight.style.width = `${width}px`;
     spotlight.style.height = `${height}px`;
 
-    // Measure popover to decide placement (below or above spotlight)
     const popRect = popover.getBoundingClientRect();
     const popW = popRect.width || 330;
     const popH = popRect.height || 180;
