@@ -12,12 +12,12 @@ const SITE_CONFIG = {
 const TOTAL_STEPS = 18;
 const STORAGE_KEY_DONE = "locket_dns_done_steps_v2";
 const STORAGE_KEY_THEME = "locket_dns_theme_v1";
-const STORAGE_KEY_SNOW = "locket_dns_snow_v1";
 
 document.addEventListener("DOMContentLoaded", () => {
   applySiteConfig();
   initTheme();
-  initSnowfall();
+  initTetBlossoms();
+  initGuideTabs();
   initProgressAndSteps();
   initPhaseObserver();
   initViewMode();
