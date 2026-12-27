@@ -67,6 +67,109 @@ function initTheme() {
     setTheme(isDark ? "light" : "dark");
   });
 }
+/* =========================================
+   2b. Main 2-Tab Switcher (Install vs Update DNS)
+========================================= */
+let switchGuideTabFn = null;
+
+function populateUpdateSteps() {
+  const container = document.getElementById("update-steps-flow");
+  const installFlow = document.getElementById("steps-flow");
+  const completionCard = document.querySelector("#panel-install .completion-card");
+  if (!container || !installFlow || container.childElementCount > 0) return;
+
+  for (let i = 2; i <= TOTAL_STEPS; i++) {
+    // Insert phase divider headers before Step 6 and Step 15
+    if (i === 6) {
+      const p2 = document.getElementById("phase-2");
+      if (p2) {
+        const p2Clone = p2.cloneNode(true);
+        p2Clone.removeAttribute("id");
+        p2Clone.removeAttribute("data-phase-section");
+        container.appendChild(p2Clone);
+      }
+    }
+    if (i === 15) {
+      const p3 = document.getElementById("phase-3");
+      if (p3) {
+        const p3Clone = p3.cloneNode(true);
+        p3Clone.removeAttribute("id");
+        p3Clone.removeAttribute("data-phase-section");
+        container.appendChild(p3Clone);
+      }
+    }
+
+    const stepEl = document.getElementById(`step-${i}`);
+    if (stepEl) {
+      const clone = stepEl.cloneNode(true);
+      clone.id = `u-step-${i}`;
+      container.appendChild(clone);
+    }
+  }
+
+  if (completionCard) {
+    const doneClone = completionCard.cloneNode(true);
+    const doneHeading = doneClone.querySelector("#done-title");
+    if (doneHeading) doneHeading.removeAttribute("id");
+    doneClone.removeAttribute("aria-labelledby");
+    container.appendChild(doneClone);
+  }
+}
+
+function initGuideTabs() {
+  populateUpdateSteps();
+
+  const tabs = document.querySelectorAll("[data-guide-tab]");
+  const panels = document.querySelectorAll("[data-guide-panel]");
+  const progressBar = document.getElementById("progress-bar-wrap");
+
+  if (!tabs.length || !panels.length) return;
+
+  function setTab(tabName, options = {}) {
+    const target = tabName === "update" ? "update" : "install";
+    tabs.forEach((btn) => {
+      const isMatch = btn.getAttribute("data-guide-tab") === target;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-selected", String(isMatch));
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-guide-panel") !== target;
+    });
+    if (progressBar) {
+      progressBar.hidden = target !== "install";
+    }
+    if (options.scrollToTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  switchGuideTabFn = setTab;
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setTab(btn.getAttribute("data-guide-tab"));
+    });
+  });
+
+  // Navbar / footer links pointing to #update-dns switch directly to Tab 2
+  document.querySelectorAll('a[href="#update-dns"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      setTab("update", { scrollToTop: true });
+    });
+  });
+
+  // Phase links switch back to Install tab if currently on Update tab
+  document.querySelectorAll('a[href^="#phase-"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      setTab("install");
+    });
+  });
+
+  // Auto-open Update tab if URL hash is #update-dns
+  if (window.location.hash === "#update-dns") {
+    setTab("update");
+  
 
 /* =========================================
    3. Step Progress Checklist (localStorage)
@@ -172,8 +275,8 @@ function renderProgressUI() {
 ========================================= */
 function initPhaseObserver() {
   const pills = document.querySelectorAll(".phase-pill");
-  const cards = document.querySelectorAll(".step-card");
-
+  const cards = document.querySelectorAll("#steps-flow .step-card");
+  
   if (!("IntersectionObserver" in window) || !cards.length) return;
 
   const setActivePhase = (phase) => {
@@ -228,7 +331,7 @@ function initViewMode() {
 
   function goToFocusStep(stepNum) {
     activeStep = Math.min(TOTAL_STEPS, Math.max(1, stepNum));
-    document.querySelectorAll(".step-card").forEach((card) => {
+    stepsFlow?.querySelectorAll(".step-card").forEach((card) => {
       const num = Number(card.getAttribute("data-step"));
       card.classList.toggle("focus-active", num === activeStep);
     });
@@ -429,7 +532,7 @@ function showToast(message) {
 }
 
 function launchConfetti() {
-  const colors = ["#DC2626", "#16A34A", "#FFB000", "#FFD166", "#FFFFFF"];
+  const colors = ["#DC2626", "#FFB000", "#FDE047", "#FB7185", "#FFF7ED"];
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:120;";
   canvas.width = window.innerWidth;
@@ -480,20 +583,26 @@ function launchConfetti() {
 
 
 /* =========================================
-   10. Christmas Snowfall Effect
+   10. Tết Nguyên Đán Falling Hoa Mai & Hoa Đào
 ========================================= */
-function initSnowfall() {
-  const canvas = document.getElementById("snow-canvas");
-  const toggleBtn = document.getElementById("snow-toggle");
+function initTetBlossoms() {
+  const canvas = document.getElementById("tet-canvas
+");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const saved = localStorage.getItem(STORAGE_KEY_SNOW);
-  let enabled = saved !== null ? saved === "on" : !prefersReduced;
   let rafId = null;
-  let flakes = [];
+  let petals = [];
+
+  const palette = [
+    { fill: "#FFB703", stroke: "#E08E00"
+ }, // Hoa mai vàng đậm
+    { fill: "#FFD166", stroke: "#EAB308" }, // Hoa mai vàng nhạt
+    { fill: "#FB7185", stroke: "#E11D48"
+ }, // Hoa đào hồng thắm
+    { fill: "#FDA4AF", stroke: "#F43F5E" }, // Hoa đào hồng phớt
+  ];
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -502,101 +611,105 @@ function initSnowfall() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function createFlakes() {
-    const count = window.innerWidth < 768 ? 32 : 56;
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: 1.6 + Math.random() * 3.4,
-      vy: 0.55 + Math.random() * 1.15,
-      vx: (Math.random() - 0.5) * 0.4,
-      phase: Math.random() * Math.PI * 2,
-      sway: 0.35 + Math.random() * 0.65,
-      alpha: 0.45 + Math.random() * 0.5,
-      sparkle: Math.random() < 0.22,
-    }));
+  function createPetals() {
+    const count = window.innerWidth < 768 ? 24 : 42;
+    petals = Array.from({ length: count }, () => {
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      return {
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: 4.5 + Math.random() * 5.2,
+        vy: 0.55 + Math.random() * 1.05,
+        vx: (Math.random() - 0.5) * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.45 + Math.random() * 0.75,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.035,
+        flip: Math.random() * Math.PI * 2,
+        vflip: 0.02 + Math.random() * 0.03,
+        alpha: 0.58 + Math.random() * 0.36,
+        fill: color.fill,
+        stroke: color.stroke,
+        sparkle: Math.random() < 0.16,
+      };
+    });
   }
 
   function draw() {
-    if (!enabled || document.hidden) {
+    if (document.hidden) {
       rafId = null;
       return;
     }
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    c
+tx.clearRect(0, 0, w, h);
 
-    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < petals.length; i++) {
+      const p = petals[i];
+      p.phase += 0.016;
+      p.rot += p.vrot;
+      p.flip += p.vflip;
+      p.x += p.vx + Math.sin(p.phase) * p.sway;
+      p.y += p.vy;
 
-    for (let i = 0; i < flakes.length; i++) {
-      const f = flakes[i];
-      f.phase += 0.015;
-      f.x += f.vx + Math.sin(f.phase) * f.sway;
-      f.y += f.vy;
-
-      if (f.y > h + 8) {
-        f.y = -8;
-        f.x = Math.random() * w;
+      if (p.y > h + 14) {
+        p.y = -14;
+        p.x = Math.random() * w;
       }
-      if (f.x > w + 8) f.x = -8;
-      if (f.x < -8) f.x = w + 8;
+      if (p.x > w + 14) p.x = -14;
+      if (p.x < -14) p.x = w + 14;
 
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = p.alpha;
 
-      if (isDark) {
-        ctx.fillStyle = f.sparkle
-          ? `rgba(255, 224, 130, ${f.alpha})`
-          : `rgba(255, 255, 255, ${f.alpha})`;
-        ctx.shadowColor = "rgba(255, 255, 255, 0.35)";
-        ctx.shadowBlur = 4;
+      if (p.sparkle) {
+        ctx.fillStyle = "#F
+59E0B";
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.fill();
       } else {
-        // Subtle frosty blue-white & warm gold flakes so they remain visible on cream bg
-        ctx.fillStyle = f.sparkle
-          ? `rgba(245, 168, 0, ${f.alpha * 0.65})`
-          : `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.15)})`;
-        ctx.shadowColor = "rgba(125, 185, 232, 0.72)";
-        ctx.shadowBlur = 5;
-      }
-
+        ctx.rotate(p.rot);
+        ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(p.flip)));
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.45, p.size * 0.75, p.size * 0.65, 0, p.size);
+        ctx.bezierCurveTo(-p.size * 0.75, p.size * 0.65, -p.size * 0.85, -p.size * 0.45, 0, -p.size);
+        ctx.fillStyle = p.fill;
+  
       ctx.fill();
+    
+    ctx.lineWidth = 0.6;
+      
+  
+ctx.strokeStyle =
+ p.stroke;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
-    ctx.shadowBlur = 0;
     rafId = requestAnimationFrame(draw);
   }
 
-  function updateUI() {
-    if (toggleBtn) {
-      toggleBtn.classList.toggle("active", enabled);
-      toggleBtn.setAttribute("aria-pressed", String(enabled));
-    }
-    canvas.style.display = enabled ? "block" : "none";
-  }
-
   function start() {
-    if (enabled && !rafId && !document.hidden) {
+    if (!rafId && !document.hidden) {
       rafId = requestAnimationFrame(draw);
     }
   }
 
-  function stop() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  }
-
-  resize();
-  createFlakes();
-  updateUI();
+  
+resize();
+  createPet
+als();
   start();
 
   window.addEventListener("resize", () => {
     resize();
-    createFlakes();
+    createPetals();
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -607,21 +720,7 @@ function initSnowfall() {
     }
   });
 
-  toggleBtn?.addEventListener("click", () => {
-    enabled = !enabled;
-    localStorage.setItem(STORAGE_KEY_SNOW, enabled ? "on" : "off");
-    updateUI();
-    if (enabled) {
-      start();
-      showToast("Đã bật hiệu ứng tuyết rơi ❄️");
-    } else {
-      stop();
-      showToast("Đã tắt hiệu ứng tuyết rơi.");
-    }
-  });
-}
-
-
+  
 /* =========================================
    11. Interactive Spotlight Website Tour
 ========================================= */
@@ -643,39 +742,45 @@ function initTour() {
 
   const tourSteps = [
     {
+      selector: "#guide-tabs",
+      tab: "install",
+      title: "Bước 1 · Chọn Cài DNS mới hoặc Cập nhật DNS",
+      desc: "Trang chia rõ 2 mục ngay đầu trang: “Cài DNS mới” (18 bước cho khách mới) và “Xóa cũ & Cập nhật DNS” (3 bước gọn cho khách đã cài trước).",
+      pad: 8,
+    },
+    {
       selector: ".progress-bar-wrap",
-      title: "Bước 1 · Chuyển nhanh giai đoạn & tiến độ",
+      tab: "install",
+      title: "Bước 2 · Chuyển nhanh giai đoạn & tiến độ",
       desc: "Bấm vào 3 giai đoạn (Tải hồ sơ · Cài DNS · Tin cậy) để nhảy tới đúng mục cần xem và theo dõi số bước bạn đã làm xong.",
       pad: 6,
     },
     {
-      selector: ".update-dns-jump",
-      title: "Bước 2 · Xóa DNS cũ & cập nhật DNS mới",
-      desc: "Nếu máy bạn từng cài DNS cũ trước đó, bấm nhanh vào đây để xem hướng dẫn gỡ DNS cũ và tải hồ sơ mới tại binstore.xyz/?tai-dns=1.",
-      pad: 8,
-    },
-    {
       selector: ".view-switch",
+      tab: "install",
       title: "Bước 3 · Đổi chế độ xem hướng dẫn",
       desc: "Chọn “Xem tất cả (18 bước)” để cuộn mượt toàn bộ, hoặc “Từng bước một” để tập trung làm từng thao tác gọn gàng trên điện thoại.",
       pad: 8,
     },
     {
       selector: "#step-1 .phone-frame",
+      tab: "install",
       title: "Bước 4 · Nhấn vào ảnh để phóng to",
       desc: "Mỗi bước đều có ảnh chụp iPhone thực tế. Bấm trực tiếp vào ảnh để phóng to toàn màn hình cho dễ nhìn từng nút bấm.",
       pad: 8,
     },
     {
       selector: "#step-1 .done-toggle",
+      tab: "install",
       title: "Bước 5 · Đánh dấu bước đã làm xong",
       desc: "Làm xong bước nào, bấm nút này để tích xanh lưu tiến độ (tự nhớ kể cả khi đóng trình duyệt) để không bị nhầm bước.",
       pad: 8,
     },
     {
       selector: "#update-dns .update-dns-card",
-      title: "Bước 6 · Cập nhật DNS & Hỏi đáp lỗi thường gặp",
-      desc: "Cuối trang có sẵn hướng dẫn xóa DNS cũ, link tải lại DNS mới và mục Hỏi đáp xử lý nhanh nếu gặp sự cố khi cài.",
+      tab: "update",
+      title: "Bước 6 · Mục Xóa DNS cũ & Cập nhật DNS mới",
+      desc: "Khi chọn tab Cập nhật DNS, bạn sẽ thấy ngay 3 bước xóa DNS cũ, nút mở/sao chép link binstore.xyz/?tai-dns=1 và nút nhảy thẳng tới Bước 2 → Bước 18.",
       pad: 8,
     },
   ];
@@ -743,6 +848,9 @@ function initTour() {
   function showStep(nextIdx) {
     idx = Math.max(0, Math.min(tourSteps.length - 1, nextIdx));
     const step = tourSteps[idx];
+    if (step.tab && switchGuideTabFn) {
+      switchGuideTabFn(step.tab);
+    }
     const target = document.querySelector(step.selector);
 
     if (titleEl) titleEl.textContent = step.title;
