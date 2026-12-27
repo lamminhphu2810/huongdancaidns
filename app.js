@@ -1,6 +1,6 @@
 /**
- * Cấu hình nhanh đường dẫn trang web
- * Bạn có thể đổi sang tên miền riêng của mình tại đây
+- Cấu hình nhanh đường dẫn trang web
+- Bạn có thể đổi sang tên miền riêng của mình tại đây
  */
 const SITE_CONFIG = {
   homeUrl: "https://binstore.xyz/",
@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* =========================================
-   1. Apply Configurable Links
+1. Apply Configurable Links
 ========================================= */
 function applySiteConfig() {
   document.querySelectorAll("[data-config-link]").forEach((el) => {
@@ -40,7 +40,7 @@ function applySiteConfig() {
 }
 
 /* =========================================
-   2. Dark / Light Theme
+2. Dark / Light Theme
 ========================================= */
 function initTheme() {
   const toggleBtn = document.getElementById("theme-toggle");
@@ -67,6 +67,7 @@ function initTheme() {
     setTheme(isDark ? "light" : "dark");
   });
 }
+
 /* =========================================
    2b. Main 2-Tab Switcher (Install vs Update DNS)
 ========================================= */
@@ -169,10 +170,11 @@ function initGuideTabs() {
   // Auto-open Update tab if URL hash is #update-dns
   if (window.location.hash === "#update-dns") {
     setTab("update");
-  
+  }
+}
 
 /* =========================================
-   3. Step Progress Checklist (localStorage)
+3. Step Progress Checklist (localStorage)
 ========================================= */
 let completedSteps = new Set();
 
@@ -271,12 +273,12 @@ function renderProgressUI() {
 }
 
 /* =========================================
-   4. Sticky Phase Active Highlight on Scroll
+4. Sticky Phase Active Highlight on Scroll
 ========================================= */
 function initPhaseObserver() {
   const pills = document.querySelectorAll(".phase-pill");
   const cards = document.querySelectorAll("#steps-flow .step-card");
-  
+
   if (!("IntersectionObserver" in window) || !cards.length) return;
 
   const setActivePhase = (phase) => {
@@ -302,7 +304,7 @@ function initPhaseObserver() {
 }
 
 /* =========================================
-   5. View Mode Switcher (All vs Focus Mode)
+5. View Mode Switcher (All vs Focus Mode)
 ========================================= */
 function initViewMode() {
   const stepsFlow = document.getElementById("steps-flow");
@@ -399,7 +401,7 @@ function initViewMode() {
 }
 
 /* =========================================
-   6. Lightbox Image Zoom
+6. Lightbox Image Zoom
 ========================================= */
 function initLightbox() {
   const lightbox = document.getElementById("lightbox");
@@ -461,7 +463,7 @@ function initLightbox() {
 }
 
 /* =========================================
-   7. Copy Link for Safari
+7. Copy Link for Safari
 ========================================= */
 function initCopyLink() {
   async function copyText(text, successMsg) {
@@ -497,7 +499,7 @@ function initCopyLink() {
 }
 
 /* =========================================
-   8. Scroll to Top
+8. Scroll to Top
 ========================================= */
 function initScrollTop() {
   const btn = document.getElementById("scroll-top");
@@ -516,7 +518,7 @@ function initScrollTop() {
 }
 
 /* =========================================
-   9. Toast & Lightweight Confetti
+9. Toast & Lightweight Confetti
 ========================================= */
 let toastTimer = null;
 
@@ -583,11 +585,10 @@ function launchConfetti() {
 
 
 /* =========================================
-   10. Tết Nguyên Đán Falling Hoa Mai & Hoa Đào
+10. Tết Nguyên Đán Falling Hoa Mai & Hoa Đào
 ========================================= */
 function initTetBlossoms() {
-  const canvas = document.getElementById("tet-canvas
-");
+  const canvas = document.getElementById("tet-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -596,11 +597,9 @@ function initTetBlossoms() {
   let petals = [];
 
   const palette = [
-    { fill: "#FFB703", stroke: "#E08E00"
- }, // Hoa mai vàng đậm
+    { fill: "#FFB703", stroke: "#E08E00" }, // Hoa mai vàng đậm
     { fill: "#FFD166", stroke: "#EAB308" }, // Hoa mai vàng nhạt
-    { fill: "#FB7185", stroke: "#E11D48"
- }, // Hoa đào hồng thắm
+    { fill: "#FB7185", stroke: "#E11D48" }, // Hoa đào hồng thắm
     { fill: "#FDA4AF", stroke: "#F43F5E" }, // Hoa đào hồng phớt
   ];
 
@@ -643,8 +642,7 @@ function initTetBlossoms() {
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    c
-tx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h);
 
     for (let i = 0; i < petals.length; i++) {
       const p = petals[i];
@@ -666,8 +664,7 @@ tx.clearRect(0, 0, w, h);
       ctx.globalAlpha = p.alpha;
 
       if (p.sparkle) {
-        ctx.fillStyle = "#F
-59E0B";
+        ctx.fillStyle = "#F59E0B";
         ctx.beginPath();
         ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -679,14 +676,9 @@ tx.clearRect(0, 0, w, h);
         ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.45, p.size * 0.75, p.size * 0.65, 0, p.size);
         ctx.bezierCurveTo(-p.size * 0.75, p.size * 0.65, -p.size * 0.85, -p.size * 0.45, 0, -p.size);
         ctx.fillStyle = p.fill;
-  
-      ctx.fill();
-    
-    ctx.lineWidth = 0.6;
-      
-  
-ctx.strokeStyle =
- p.stroke;
+        ctx.fill();
+        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = p.stroke;
         ctx.stroke();
       }
       ctx.restore();
@@ -701,10 +693,8 @@ ctx.strokeStyle =
     }
   }
 
-  
-resize();
-  createPet
-als();
+  resize();
+  createPetals();
   start();
 
   window.addEventListener("resize", () => {
@@ -719,10 +709,11 @@ als();
       start();
     }
   });
+}
 
-  
+
 /* =========================================
-   11. Interactive Spotlight Website Tour
+11. Interactive Spotlight Website Tour
 ========================================= */
 function initTour() {
   const startBtn = document.getElementById("start-tour-btn");
